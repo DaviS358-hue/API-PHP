@@ -1,13 +1,13 @@
 <?php
 
 namespace service\IMPL;
-
+require_once __DIR__ . "/../../Exception/NullResultException.php";
 use DAO\DAOUser;
 use Entity\Cliente;
 use Exception\NullResultExcepition;
-use http\Client;
 
-class ClienteService implements \service\ClienteService
+
+class ClienteServiceIMPL implements \service\ClienteService
 {
     private DAOUser $DAOUser;
 
@@ -22,7 +22,11 @@ class ClienteService implements \service\ClienteService
 
     public function findById(int $id): ?array
     {
-        return $this->DAOUser->findById($id);
+        $result = $this->DAOUser->findById($id);
+        if (!$result) {
+            throw new NullResultExcepition("User not found.",404);
+        }
+        return $result;
     }
 
     public function login(string $email, string $password): Cliente

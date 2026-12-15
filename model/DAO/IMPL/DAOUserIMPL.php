@@ -1,7 +1,7 @@
 <?php
 
 namespace DAO\IMPL;
-
+require_once __DIR__ . "/../../DAO/DAOUser.php";
 use DAO\DAOUser;
 use Exception;
 use Entity\Cliente;
@@ -28,7 +28,8 @@ class DAOUserIMPL implements DAOUser
             $stmt = $this->conn->prepare($sql);
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
-            return $stmt->fetch(PDO::FETCH_ASSOC);
+            $resultado = $stmt->fetch(PDO::FETCH_ASSOC);
+            return $resultado ?: null;
         }catch (PDOException $e){
             error_log($e->getMessage());
             throw new Exception\DBException($e->getMessage(), 500);

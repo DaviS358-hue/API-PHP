@@ -29,18 +29,7 @@ class Cliente implements JsonSerializable
         $this->telefone = $telefone;
     }
 
-    // Facilita transformar uma linha do PDO::FETCH_ASSOC ou o JSON do POST/PUT em objeto Cliente
-    public static function fromArray(array $dados): self
-    {
-        return new self(
-            $dados['nome'] ?? '',
-            $dados['email'] ?? '',
-            $dados['cidade'] ?? null,
-            $dados['estado'] ?? null,
-            $dados['telefone'] ?? null,
-            isset($dados['id']) ? (int) $dados['id'] : null
-        );
-    }
+
 
     public function getId(): ?int
     {

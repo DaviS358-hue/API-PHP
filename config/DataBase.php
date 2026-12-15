@@ -4,13 +4,13 @@ namespace config;
 
 use PDO;
 
-class Databasa
+class Database
 {
    private static  ?PDO $conn = null;
 
    public static function getConn() : PDO{
        if(self::$conn == null){
-           $env = parse_ini_file(__DIR__ . '/../.env');
+           $env = parse_ini_file(__DIR__ . '/.env');
 
            $dsn = "mysql:host={$env['DB_HOST']};port={$env['DB_PORT']};dbname={$env['DB_NAME']};charset=utf8mb4";
 
