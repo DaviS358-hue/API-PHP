@@ -1,13 +1,14 @@
 <?php
 
 namespace service\IMPL;
-require_once __DIR__ . "/../../Exception/NullResultException.php";
-use DAO\DAOUser;
-use Entity\Cliente;
-use Exception\NullResultExcepition;
 
+use InvalidArgumentException;
+use model\DAO\DAOUser;
+use model\Entity\Cliente;
+use Exception\NullResultException;
+use service\ClienteService;
 
-class ClienteServiceIMPL implements \service\ClienteService
+class ClienteServiceIMPL implements ClienteService
 {
     private DAOUser $DAOUser;
 
@@ -22,21 +23,27 @@ class ClienteServiceIMPL implements \service\ClienteService
 
     public function findById(int $id): ?array
     {
+        if ($id <= 0 || empty($id)) {
+            throw new InvalidArgumentException("Invalid ID.",400);
+        }
         $result = $this->DAOUser->findById($id);
         if (!$result) {
-            throw new NullResultExcepition("User not found.",404);
+            throw new NullResultException("User not found.",404);
         }
         return $result;
     }
 
-    public function login(string $email, string $password): Cliente
+    public function findByEmail(string $email): Cliente
     {
-        if (empty($email) || empty($password)) {
-            throw new \InvalidArgumentException("Email and password cannot be empty.",400);
+        if (empty($email)) {
+            throw new InvalidArgumentException("Email cannot be empty.",400);
         }
-        $result = $this->DAOUser->login($email, $password);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException("Invalid email format.",422);
+        }
+        $result = $this->DAOUser->findByEmail($email);
         if (!$result) {
-            throw new NullResultExcepition("Invalid email or password.",401);
+            throw new NullResultException("User not found.",404);
         }
         return  new Cliente($result['nome'], $result['email'], $result['cidade'], $result['estado'], $result['telefone'], $result['id']);
 

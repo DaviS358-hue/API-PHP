@@ -1,8 +1,8 @@
 <?php
 
-namespace DAO;
+namespace model\DAO;
 
-use Entity\Cliente;
+use model\Entity\Cliente;
 
 ;
 

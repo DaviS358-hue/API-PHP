@@ -1,6 +1,8 @@
 <?php
-spl_autoload_register(function ($class) {
+spl_autoload_register(function (string $class) {
+    // Transforma "model\Entity\Cliente" em "C:\xampp\htdocs\API/model/Entity/Cliente.php"
     $file = __DIR__ . '/' . str_replace('\\', '/', $class) . '.php';
+
     if (file_exists($file)) {
         require_once $file;
     }
@@ -48,13 +50,14 @@ if (isset($path[2])){
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
-    if ($entidade === 'clientes' && $acao === 'findById' && !empty($param)) {
-
+    if ($entidade === 'clientes' && $acao === 'findById') {
         $controller =  new ClienteController(FactoryService::createService());
         $controller::findById((int)$param);
         exit();
-    } else {
-        echo json_encode(['error' => 'Invalid action or missing parameter.']);
+    } elseif ($entidade === 'clientes' && $acao === 'findByEmail' ) {
+        $controller =  new ClienteController(FactoryService::createService());
+        $controller::findByEmail($param);
+        exit();
     }
 } else {
     echo json_encode(['error' => 'Invalid request method.']);

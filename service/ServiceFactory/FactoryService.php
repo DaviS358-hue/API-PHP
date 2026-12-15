@@ -2,8 +2,8 @@
 
 
 namespace service\ServiceFactory;
-require_once __DIR__ . '/../../model/DAO/IMPL/DAOUserIMPL.php';
-use DAO\IMPL\DAOUserIMPL;
+
+use model\DAO\IMPL\DAOUserIMPL;
 use service\IMPL\ClienteServiceIMPL;
 use config\Database;
 

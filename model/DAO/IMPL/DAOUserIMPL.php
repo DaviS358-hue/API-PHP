@@ -1,10 +1,11 @@
 <?php
 
-namespace DAO\IMPL;
-require_once __DIR__ . "/../../DAO/DAOUser.php";
-use DAO\DAOUser;
+namespace model\DAO\IMPL;
+
+use model\DAO\DAOUser;
 use Exception;
-use Entity\Cliente;
+use model\Entity\Cliente;
+use Exception\DBException;
 use PDO;
 use PDOException;
 
@@ -41,12 +42,12 @@ class DAOUserIMPL implements DAOUser
         try {
             $sql = 'SELECT * FROM clientes WHERE email = :email';
             $stmt = $this->conn->prepare($sql);
-            $stmt->bindValue(':id', $email, PDO::PARAM_INT);
+            $stmt->bindValue(':email', $email, PDO::PARAM_STR);
             $stmt->execute();
             return $stmt->fetch(PDO::FETCH_ASSOC);
         }catch (PDOException $e){
             error_log($e->getMessage());
-            throw new Exception\DBException($e->getMessage(), 500);
+            throw new DBException($e->getMessage(), 500);
         }
     }
 

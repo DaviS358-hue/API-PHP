@@ -4,7 +4,7 @@ namespace Exception;
 
 use JetBrains\PhpStorm\Pure;
 
-class NullResultExcepition extends \RuntimeException
+class NullResultException extends \RuntimeException
 {
     #override
     public function __construct(string $message, int $code)
