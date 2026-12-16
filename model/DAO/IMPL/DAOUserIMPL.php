@@ -33,7 +33,7 @@ class DAOUserIMPL implements DAOUser
             return $resultado ?: null;
         }catch (PDOException $e){
             error_log($e->getMessage());
-            throw new Exception\DBException($e->getMessage(), 500);
+            throw new DBException($e->getMessage(), 500);
         }
     }
 
@@ -55,13 +55,14 @@ class DAOUserIMPL implements DAOUser
     {
         try {
             $this->conn->beginTransaction();
-            $sql = "INSERT INTO clientes (nome, email, cidade, estado, telefone) 
-        VALUES (:nome, :email, :cidade, :estado, :telefone)";
+            $sql = "INSERT INTO clientes (nome, email,senha, cidade, estado, telefone) 
+        VALUES (:nome, :email, :senha, :cidade, :estado, :telefone)";
 
             $stmt = $this->conn->prepare($sql);
             $stmt->execute([
                 ':nome'     => $user->getNome(),
                 ':email'    => $user->getEmail(),
+                ':senha'    => $user->getSenha(),
                 ':cidade'   => $user->getCidade(),
                 ':estado'   => $user->getEstado(),
                 ':telefone' => $user->getTelefone(),
@@ -99,7 +100,7 @@ class DAOUserIMPL implements DAOUser
         }catch (PDOException $e){
             $this->conn->rollBack();
             error_log($e->getMessage());
-            throw new Exception\DBException($e->getMessage(), 500);
+            throw new DBException($e->getMessage(), 500);
         }
     }
 }

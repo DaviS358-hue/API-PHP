@@ -50,14 +50,18 @@ if (isset($path[2])){
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($entidade === 'clientes') {
-    $controller = new ClienteController(FactoryService::createService());
+    try {
+        $controller = new ClienteController();
+        ClienteController::setClienteService(FactoryService::createService());
+    }catch (\Exception\DBException $e) {
+        http_response_code($e->getCode());
+        echo json_encode(['error' => $e->getMessage()]);
+        exit();
+    }
 
     if ($method === 'GET') {
         if ($acao === 'findById') {
             $controller->findById((int)$param);
-            exit();
-        } elseif ($acao === 'findByEmail') {
-            $controller->findByEmail($param);
             exit();
         } else {
             http_response_code(404);
@@ -69,6 +73,10 @@ if ($entidade === 'clientes') {
         if ($acao === 'insert') {
             $data = json_decode(file_get_contents('php://input'), true);
             $controller->insert($data);
+            exit();
+        }elseif ($acao === 'findByEmail') {
+            $data = json_decode(file_get_contents('php://input'), true);
+            $controller->findByEmail($data['email'], $data['senha']);
             exit();
         } else {
             http_response_code(404);

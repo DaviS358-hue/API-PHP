@@ -9,6 +9,7 @@ class Cliente implements JsonSerializable
     private ?int $id;
     private string $nome;
     private string $email;
+    private string $senha;
     private ?string $cidade;
     private ?string $estado;
     private ?string $telefone;
@@ -16,17 +17,32 @@ class Cliente implements JsonSerializable
     public function __construct(
         string $nome = '',
         string $email = '',
+        string $senha = '',
         ?string $cidade = null,
         ?string $estado = null,
         ?string $telefone = null,
         ?int $id = null
     ) {
         $this->id = $id;
+        $this->senha = $senha;
         $this->nome = $nome;
         $this->email = $email;
         $this->cidade = $cidade;
         $this->estado = $estado;
         $this->telefone = $telefone;
+    }
+
+
+
+
+    public function getSenha(): string
+    {
+        return $this->senha;
+    }
+
+    public function setSenha(string $senha): void
+    {
+        $this->senha = $senha;
     }
 
 
