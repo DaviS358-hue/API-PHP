@@ -69,11 +69,12 @@ class DAOUserIMPL implements DAOUser
 
 
             $user->setId((int) $this->conn->lastInsertId());
+            $this->conn->commit();
             return $user->getId();
         } catch (PDOException $e) {
             $this->conn->rollBack();
             error_log($e->getMessage());
-            throw new Exception\DBException($e->getMessage(), 500);
+            throw new DBException($e->getMessage(), 500,$e->getCode());
         }
     }
 
@@ -85,6 +86,7 @@ class DAOUserIMPL implements DAOUser
     public function delete(int $id): bool
     {
         try {
+            $this->conn->beginTransaction();
             $sql = 'DELETE FROM clientes WHERE id = :id';
             $stmt = $this->conn->prepare($sql);
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
@@ -92,8 +94,10 @@ class DAOUserIMPL implements DAOUser
             if ($stmt->rowCount() === 0) {
                 return false; // No rows affected, meaning the ID did not exist
             }
+            $this->conn->commit();
             return true;
         }catch (PDOException $e){
+            $this->conn->rollBack();
             error_log($e->getMessage());
             throw new Exception\DBException($e->getMessage(), 500);
         }

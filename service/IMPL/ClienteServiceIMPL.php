@@ -52,11 +52,11 @@ class ClienteServiceIMPL implements ClienteService
     public function insert(Cliente $user): int
     {
         if (empty($user->getNome()) || empty($user->getEmail()) || empty($user->getCidade()) || empty($user->getEstado()) || empty($user->getTelefone())) {
-            throw new \InvalidArgumentException("All fields are required.",400);
+            throw new InvalidArgumentException("All fields are required.",400);
         }
 
         if (!filter_var($user->getEmail(), FILTER_VALIDATE_EMAIL)) {
-            throw new \InvalidArgumentException("Invalid email format.",422);
+            throw new InvalidArgumentException("Invalid email format.",422);
         }
         return $this->DAOUser->insert($user);
     }
@@ -70,10 +70,13 @@ class ClienteServiceIMPL implements ClienteService
     {
 
             if ($id <= 0) {
-                throw new \InvalidArgumentException("Invalid ID.",400);
+                throw new InvalidArgumentException("Invalid ID.",400);
+            }
+            if (empty($id)){
+                throw new InvalidArgumentException("ID cannot be empty.",400);
             }
             if (!$this->DAOUser->delete($id)) {
-                throw new NullResultExcepition("User not found.",404);
+                throw new NullResultException("User not found.",404);
             }
 
             // o delete foi bem-sucedido, então retornamos true

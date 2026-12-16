@@ -49,16 +49,48 @@ if (isset($path[2])){
 
 $method = $_SERVER['REQUEST_METHOD'];
 
-if ($method === 'GET') {
-    if ($entidade === 'clientes' && $acao === 'findById') {
-        $controller =  new ClienteController(FactoryService::createService());
-        $controller::findById((int)$param);
-        exit();
-    } elseif ($entidade === 'clientes' && $acao === 'findByEmail' ) {
-        $controller =  new ClienteController(FactoryService::createService());
-        $controller::findByEmail($param);
+if ($entidade === 'clientes') {
+    $controller = new ClienteController(FactoryService::createService());
+
+    if ($method === 'GET') {
+        if ($acao === 'findById') {
+            $controller->findById((int)$param);
+            exit();
+        } elseif ($acao === 'findByEmail') {
+            $controller->findByEmail($param);
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para clientes.']);
+            exit();
+        }
+    }
+    elseif ($method === 'POST') {
+        if ($acao === 'insert') {
+            $data = json_decode(file_get_contents('php://input'), true);
+            $controller->insert($data);
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para clientes.']);
+            exit();
+        }
+    } elseif ($method === 'DELETE') {
+        if ($acao === 'delete') {
+            $controller->delete((int)$param);
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para clientes.']);
+            exit();
+        }
+    } else {
+        http_response_code(405);
+        echo json_encode(['error' => 'Invalid request method.']);
         exit();
     }
 } else {
-    echo json_encode(['error' => 'Invalid request method.']);
+    http_response_code(404);
+    echo json_encode(['error' => 'Entidade não encontrada.']);
+    exit();
 }
