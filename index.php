@@ -113,6 +113,9 @@ if ($entidade === 'categoria') {
         if ($acao === 'findById') {
             $controller->findById((int)$param);
             exit();
+        } elseif ($acao === 'findByNome') {
+            $controller::findByNome(urldecode($param));
+            exit();
         } else {
             http_response_code(404);
             echo json_encode(['error' => 'Ação não encontrada para categorias.']);
@@ -122,19 +125,6 @@ if ($entidade === 'categoria') {
         if ($acao === 'insert') {
             $data = json_decode(file_get_contents('php://input'), true);
             $controller->insert($data);
-            exit();
-        } elseif ($acao === 'findByNome') {
-            $data = json_decode(file_get_contents('php://input'), true);
-            $controller::findByNome($data['nome']);
-            exit();
-        } else {
-            http_response_code(404);
-            echo json_encode(['error' => 'Ação não encontrada para categorias.']);
-            exit();
-        }
-    } elseif ($method === 'DELETE') {
-        if ($acao === 'delete') {
-            $controller->delete((int)$param);
             exit();
         } else {
             http_response_code(404);
@@ -147,6 +137,13 @@ if ($entidade === 'categoria') {
         exit();
     }
 }
+
+
+
+
+
+
+
 if ($entidade === 'produto') {
     try {
         $controller = new ProdutoController(FactoryService::createProductService());
@@ -161,7 +158,6 @@ if ($entidade === 'produto') {
             $controller->findById((int)$param);
             exit();
         }if ($acao === 'findByNome') {
-
             $controller::findByNome(urldecode((string) $param));
             exit();
         } else {

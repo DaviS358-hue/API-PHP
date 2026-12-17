@@ -20,16 +20,45 @@ class DAOCategoryIMPL implements DAO
     public function findById(int $id): ?array
     {
         try {
-            $sql = 'SELECT p.*
-                    FROM produto p
-                            INNER JOIN produto_categoria pc ON p.id = pc.produto_id
-                    WHERE pc.categoria_id = :id;';
+            $sql = 'SELECT 
+                        c.id AS categoria_id,
+                        c.nome AS categoria_nome,
+                        p.id AS produto_id,
+                        p.nome AS produto_nome,
+                        p.descricao,
+                        p.preco
+                    FROM categoria c
+                    LEFT JOIN produto_categoria pc ON pc.categoria_id = c.id
+                    LEFT JOIN produto p ON p.id = pc.produto_id AND p.is_active = 1
+                    WHERE c.id = :id';
             $stmt = $this->conn->prepare($sql);
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
-            $resultado = $stmt->fetch(PDO::FETCH_ASSOC);
-            return $resultado ?: null;
-        }catch (PDOException $e){
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            if (empty($rows)) {
+                return null;
+            }
+
+            $categoria = [
+                'id'       => (int) $rows[0]['categoria_id'],
+                'nome'     => $rows[0]['categoria_nome'],
+                'produtos' => [],
+            ];
+
+            foreach ($rows as $row) {
+                if ($row['produto_id'] !== null) {
+                    $categoria['produtos'][] = [
+                        'id'        => (int) $row['produto_id'],
+                        'nome'      => $row['produto_nome'],
+                        'descricao' => $row['descricao'],
+                        'preco'     => (float) $row['preco'],
+                    ];
+                }
+            }
+
+            return $categoria;
+        } catch (PDOException $e) {
             error_log($e->getMessage());
             throw new DBException($e->getMessage(), 500);
         }
@@ -38,13 +67,45 @@ class DAOCategoryIMPL implements DAO
     public function findByUniqueSignature(string $word): ?array
     {
         try {
-            $sql = 'SELECT * FROM categoria WHERE nome = :word';
+            $sql = 'SELECT 
+                        c.id AS categoria_id,
+                        c.nome AS categoria_nome,
+                        p.id AS produto_id,
+                        p.nome AS produto_nome,
+                        p.descricao,
+                        p.preco
+                    FROM categoria c
+                    LEFT JOIN produto_categoria pc ON pc.categoria_id = c.id
+                    LEFT JOIN produto p ON p.id = pc.produto_id AND p.is_active = 1
+                    WHERE c.nome = :word';
             $stmt = $this->conn->prepare($sql);
             $stmt->bindValue(':word', $word, PDO::PARAM_STR);
             $stmt->execute();
-            $resultado = $stmt->fetch(PDO::FETCH_ASSOC);
-            return $resultado ?: null;
-        }catch (PDOException $e){
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            if (empty($rows)) {
+                return null;
+            }
+
+            $categoria = [
+                'id'       => (int) $rows[0]['categoria_id'],
+                'nome'     => $rows[0]['categoria_nome'],
+                'produtos' => [],
+            ];
+
+            foreach ($rows as $row) {
+                if ($row['produto_id'] !== null) {
+                    $categoria['produtos'][] = [
+                        'id'        => (int) $row['produto_id'],
+                        'nome'      => $row['produto_nome'],
+                        'descricao' => $row['descricao'],
+                        'preco'     => (float) $row['preco'],
+                    ];
+                }
+            }
+
+            return $categoria;
+        } catch (PDOException $e) {
             error_log($e->getMessage());
             throw new DBException($e->getMessage(), 500);
         }

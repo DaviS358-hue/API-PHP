@@ -2,7 +2,7 @@
 
 namespace model\Entity;
 
-class Produto
+class Produto implements \JsonSerializable
 {
     private ?int $id;
     private string $nome;
@@ -59,5 +59,15 @@ class Produto
     public function setDescricao(?string $descricao): void
     {
         $this->descricao = $descricao;
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'id' => $this->id,
+            'nome' => $this->nome,
+            'descricao' => $this->descricao,
+            'preco' => $this->preco,
+        ];
     }
 }

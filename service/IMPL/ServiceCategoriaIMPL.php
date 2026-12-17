@@ -2,12 +2,14 @@
 
 namespace model\service\IMPL;
 require_once __DIR__ . '/../../model/Entity/Categotia.php';
+
 use InvalidArgumentException;
 use model\DAO\DAO;
+use model\Entity\Categotia;
 use service\ServiceOtherTables;
 
 use Exception\NullResultException;
-use model\Entity\Categoria;
+
 
 class ServiceCategoriaIMPL implements ServiceOtherTables
 {
@@ -27,7 +29,7 @@ class ServiceCategoriaIMPL implements ServiceOtherTables
         if (!$result) {
             throw new NullResultException("Record not found.", 404);
         }
-        return new Categoria($result['id'], $result['nome']);
+        return (object) $result;
     }
 
     public function findByNome(string $nome): object
@@ -35,11 +37,11 @@ class ServiceCategoriaIMPL implements ServiceOtherTables
         if (empty($nome)) {
             throw new InvalidArgumentException("Nome cannot be empty.", 400);
         }
-        $result = $this->dao->findByNome($nome);
+        $result = $this->dao->findByUniqueSignature($nome);
         if (!$result) {
             throw new NullResultException("Record not found.", 404);
         }
-        return new Categoria($result['id'], $result['nome']);
+        return (object) $result;
     }
 
     public function insert(array $dados): int

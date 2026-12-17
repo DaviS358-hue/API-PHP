@@ -24,13 +24,7 @@ class CategoriaController
             $result = self::$serviceOtherTables->findById($id);
             http_response_code(200);
             echo json_encode($result);
-        } catch (NullResultException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        } catch (InvalidArgumentException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        } catch (DBException $e) {
+        } catch (NullResultException|InvalidArgumentException|DBException $e) {
             http_response_code($e->getCode());
             echo json_encode(['error' => $e->getMessage()]);
         }
