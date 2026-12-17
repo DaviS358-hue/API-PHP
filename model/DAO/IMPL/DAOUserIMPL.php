@@ -2,14 +2,16 @@
 
 namespace model\DAO\IMPL;
 
-use model\DAO\DAOUser;
-use Exception;
-use model\Entity\Cliente;
+use model\DAO\DAO;
+
+
+
+
 use Exception\DBException;
 use PDO;
 use PDOException;
 
-class DAOUserIMPL implements DAOUser
+class DAOUserIMPL implements DAO
 {
     private PDO $conn;
 
@@ -22,36 +24,37 @@ class DAOUserIMPL implements DAOUser
     }
 
 
-    public function findById(int $id) : ?array
+    public function findById(int $id): ?array
     {
         try {
-            $sql = 'SELECT * FROM clientes WHERE id = :id';
+            $sql = 'SELECT * FROM clientes WHERE id = :id AND is_active = 1';
             $stmt = $this->conn->prepare($sql);
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
             $resultado = $stmt->fetch(PDO::FETCH_ASSOC);
             return $resultado ?: null;
-        }catch (PDOException $e){
+        } catch (PDOException $e) {
             error_log($e->getMessage());
             throw new DBException($e->getMessage(), 500);
         }
     }
 
-    public function FindByEmail(string $email)
+    public function FindByNameOrEmail(string $word): ?array
     {
         try {
-            $sql = 'SELECT * FROM clientes WHERE email = :email';
+            $sql = 'SELECT * FROM clientes WHERE email = :email AND is_active = 1';
             $stmt = $this->conn->prepare($sql);
-            $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+            $stmt->bindValue(':email', $word, PDO::PARAM_STR);
             $stmt->execute();
-            return $stmt->fetch(PDO::FETCH_ASSOC);
-        }catch (PDOException $e){
+            $resultado = $stmt->fetch(PDO::FETCH_ASSOC);
+            return $resultado ?: null;
+        } catch (PDOException $e) {
             error_log($e->getMessage());
             throw new DBException($e->getMessage(), 500);
         }
     }
 
-    public function insert(Cliente $user): int
+    public function insert(array $user): int
     {
         try {
             $this->conn->beginTransaction();
@@ -60,18 +63,18 @@ class DAOUserIMPL implements DAOUser
 
             $stmt = $this->conn->prepare($sql);
             $stmt->execute([
-                ':nome'     => $user->getNome(),
-                ':email'    => $user->getEmail(),
-                ':senha'    => $user->getSenha(),
-                ':cidade'   => $user->getCidade(),
-                ':estado'   => $user->getEstado(),
-                ':telefone' => $user->getTelefone(),
+                ':nome'     => $user['nome'],
+                ':email'    => $user['email'],
+                ':senha'    => $user['senha'],
+                ':cidade'   => $user['cidade'],
+                ':estado'   => $user['estado'],
+                ':telefone' => $user['telefone'],
             ]);
 
 
-            $user->setId((int) $this->conn->lastInsertId());
+            $user['id'] = (int) $this->conn->lastInsertId();
             $this->conn->commit();
-            return $user->getId();
+            return $user['id'];
         } catch (PDOException $e) {
             $this->conn->rollBack();
             error_log($e->getMessage());
@@ -79,28 +82,35 @@ class DAOUserIMPL implements DAOUser
         }
     }
 
-    public function update(Cliente $user): bool
+    public function update(array $user): bool
     {
         // TODO: Implement update() method.
     }
 
+    //todo
+    //provavelmente irei adicionar novos elementods na tebela dele, me obrigando a mudar esse método
     public function delete(int $id): bool
     {
         try {
             $this->conn->beginTransaction();
-            $sql = 'DELETE FROM clientes WHERE id = :id';
+            $sql = 'UPDATE clientes SET is_active = 0 WHERE id = :id AND is_active = 1';
             $stmt = $this->conn->prepare($sql);
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
+
             if ($stmt->rowCount() === 0) {
-                return false; // No rows affected, meaning the ID did not exist
+                $this->conn->rollBack(); // Encerra a transação aberta
+                return false; // ID não existe ou já estava deletado
             }
+
             $this->conn->commit();
             return true;
-        }catch (PDOException $e){
-            $this->conn->rollBack();
+        } catch (PDOException $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
             error_log($e->getMessage());
-            throw new DBException($e->getMessage(), 500);
+            throw new DBException($e->getMessage(), 500, $e->getCode());
         }
     }
 }

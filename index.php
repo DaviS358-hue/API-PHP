@@ -9,7 +9,9 @@ spl_autoload_register(function (string $class) {
 });
 
 use controller\ClienteController;
+use Exception\DBException;
 use \service\ServiceFactory\FactoryService;
+use controller\CategoriaController;
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json");
@@ -21,29 +23,28 @@ $entidade = null;
 $acao = null;
 $param = null;
 
-if (isset($_GET['path'])){
+if (isset($_GET['path'])) {
     $path = explode('/', $_GET['path']);
-}else{
+} else {
     echo "Caminho não existe";
     exit();
 }
 
 
-
-if (isset($path[0])){
+if (isset($path[0])) {
     $entidade = $path[0];
-}else{
+} else {
     echo "Caminho não existe";
     exit();
 }
-if (isset($path[1])){
+if (isset($path[1])) {
     $acao = $path[1];
-}else{
+} else {
     $acao = "";
 }
-if (isset($path[2])){
+if (isset($path[2])) {
     $param = $path[2];
-}else{
+} else {
     $param = "";
 }
 
@@ -53,7 +54,7 @@ if ($entidade === 'clientes') {
     try {
         $controller = new ClienteController();
         ClienteController::setClienteService(FactoryService::createService());
-    }catch (\Exception\DBException $e) {
+    } catch (DBException $e) {
         http_response_code($e->getCode());
         echo json_encode(['error' => $e->getMessage()]);
         exit();
@@ -68,13 +69,12 @@ if ($entidade === 'clientes') {
             echo json_encode(['error' => 'Ação não encontrada para clientes.']);
             exit();
         }
-    }
-    elseif ($method === 'POST') {
+    } elseif ($method === 'POST') {
         if ($acao === 'insert') {
             $data = json_decode(file_get_contents('php://input'), true);
             $controller->insert($data);
             exit();
-        }elseif ($acao === 'findByEmail') {
+        } elseif ($acao === 'findByEmail') {
             $data = json_decode(file_get_contents('php://input'), true);
             $controller->findByEmail($data['email'], $data['senha']);
             exit();
@@ -97,8 +97,50 @@ if ($entidade === 'clientes') {
         echo json_encode(['error' => 'Invalid request method.']);
         exit();
     }
-} else {
-    http_response_code(404);
-    echo json_encode(['error' => 'Entidade não encontrada.']);
-    exit();
 }
+
+if ($entidade === 'categorias') {
+    try {
+        $controller = new CategoriaController(FactoryService::createCategoriaService());
+    } catch (DBException $e) {
+        http_response_code($e->getCode());
+        echo json_encode(['error' => $e->getMessage()]);
+        exit();
+    }
+
+    if ($method === 'GET') {
+        if ($acao === 'findById') {
+            $controller->findById((int)$param);
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para categorias.']);
+            exit();
+        }
+    } elseif ($method === 'POST') {
+        if ($acao === 'insert') {
+            $data = json_decode(file_get_contents('php://input'), true);
+            $controller->insert($data);
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para categorias.']);
+            exit();
+        }
+    } elseif ($method === 'DELETE') {
+        if ($acao === 'delete') {
+            $controller->delete((int)$param);
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para categorias.']);
+            exit();
+        }
+    } else {
+        http_response_code(405);
+        echo json_encode(['error' => 'Invalid request method.']);
+        exit();
+    }
+}
+
+

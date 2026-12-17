@@ -1,6 +1,6 @@
 <?php
 namespace model\Entity;
-class Categotia
+class Categotia implements \JsonSerializable
 {
     private ?int $id = null;
     private string $nome;
@@ -46,5 +46,14 @@ class Categotia
     public function setId($id): void
     {
         $this->id = $id;
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        // TODO: Implement jsonSerialize() method.
+        return [
+            'id' => $this->id,
+            'nome' => $this->nome
+        ];
     }
 }

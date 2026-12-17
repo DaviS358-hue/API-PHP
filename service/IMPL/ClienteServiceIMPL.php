@@ -3,19 +3,19 @@
 namespace service\IMPL;
 
 use InvalidArgumentException;
-use model\DAO\DAOUser;
+use model\DAO\DAO;
 use model\Entity\Cliente;
 use Exception\NullResultException;
 use service\ClienteService;
 
 class ClienteServiceIMPL implements ClienteService
 {
-    private DAOUser $DAOUser;
+    private DAO $DAOUser;
 
     /**
-     * @param DAOUser $DAOUser
+     * @param DAO $DAOUser
      */
-    public function __construct(DAOUser $DAOUser)
+    public function __construct(DAO $DAOUser)
     {
         $this->DAOUser = $DAOUser;
     }
@@ -41,7 +41,7 @@ class ClienteServiceIMPL implements ClienteService
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException("Invalid email format.",422);
         }
-        $result = $this->DAOUser->findByEmail($email);
+        $result = $this->DAOUser->findByNameOrEmail($email);
         if (!$result) {
             throw new NullResultException("User not found.",404);
         }
@@ -62,8 +62,8 @@ class ClienteServiceIMPL implements ClienteService
         if (!filter_var($user->getEmail(), FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException("Invalid email format.",422);
         }
-        $user->setSenha(password_hash($user->getSenha(), PASSWORD_DEFAULT)); // Hash the password before storing it
-        return $this->DAOUser->insert($user);
+        $user->setSenha(password_hash($user->getSenha(), PASSWORD_DEFAULT));
+        return $this->DAOUser->insert($user->toArray());
     }
 
     public function update(Cliente $user): bool
