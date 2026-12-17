@@ -41,7 +41,7 @@ class ClienteServiceIMPL implements ClienteService
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException("Invalid email format.",422);
         }
-        $result = $this->DAOUser->findByNameOrEmail($email);
+        $result = $this->DAOUser->findByUniqueSignature($email);
         if (!$result) {
             throw new NullResultException("User not found.",404);
         }

@@ -9,6 +9,7 @@ spl_autoload_register(function (string $class) {
 });
 
 use controller\ClienteController;
+use controller\ProdutoController;
 use Exception\DBException;
 use \service\ServiceFactory\FactoryService;
 use controller\CategoriaController;
@@ -99,7 +100,7 @@ if ($entidade === 'clientes') {
     }
 }
 
-if ($entidade === 'categorias') {
+if ($entidade === 'categoria') {
     try {
         $controller = new CategoriaController(FactoryService::createCategoriaService());
     } catch (DBException $e) {
@@ -122,6 +123,10 @@ if ($entidade === 'categorias') {
             $data = json_decode(file_get_contents('php://input'), true);
             $controller->insert($data);
             exit();
+        } elseif ($acao === 'findByNome') {
+            $data = json_decode(file_get_contents('php://input'), true);
+            $controller::findByNome($data['nome']);
+            exit();
         } else {
             http_response_code(404);
             echo json_encode(['error' => 'Ação não encontrada para categorias.']);
@@ -142,5 +147,40 @@ if ($entidade === 'categorias') {
         exit();
     }
 }
+if ($entidade === 'produto') {
+    try {
+        $controller = new ProdutoController(FactoryService::createProductService());
+    } catch (DBException $e) {
+        http_response_code($e->getCode());
+        echo json_encode(['error' => $e->getMessage()]);
+        exit();
+    }
 
+    if ($method === 'GET') {
+        if ($acao === 'findById') {
+            $controller->findById((int)$param);
+            exit();
+        }if ($acao === 'findByNome') {
 
+            $controller::findByNome(urldecode((string) $param));
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para produtos.']);
+            exit();
+        }
+    } elseif ($method === 'DELETE') {
+        if ($acao === 'delete') {
+            $controller->delete((int)$param);
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para produtos.']);
+            exit();
+        }
+    } else {
+        http_response_code(405);
+        echo json_encode(['error' => 'Invalid request method.']);
+        exit();
+    }
+}

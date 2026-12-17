@@ -35,6 +35,21 @@ class DAOCategoryIMPL implements DAO
         }
     }
 
+    public function findByUniqueSignature(string $word): ?array
+    {
+        try {
+            $sql = 'SELECT * FROM categoria WHERE nome = :word';
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bindValue(':word', $word, PDO::PARAM_STR);
+            $stmt->execute();
+            $resultado = $stmt->fetch(PDO::FETCH_ASSOC);
+            return $resultado ?: null;
+        }catch (PDOException $e){
+            error_log($e->getMessage());
+            throw new DBException($e->getMessage(), 500);
+        }
+    }
+
     public function insert(array $dados): int
     {
         try {
@@ -58,16 +73,13 @@ class DAOCategoryIMPL implements DAO
 
     public function update(array $dados): bool
     {
-        try {
 
-        }catch (PDOException $e){
-            error_log($e->getMessage());
-            throw new DBException($e->getMessage(), 500);
-        }
     }
 
     public function delete(int $id): bool
     {
         return null;
     }
+
+
 }

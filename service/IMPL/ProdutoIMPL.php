@@ -21,21 +21,41 @@ class ProdutoIMPL implements ServiceOtherTables
     }
 
 
+
+    /**
+     * @param int $id
+     * @return object
+     */
     public function findById(int $id): object
     {
-        if ($id <= 0 || empty($id)) {
+        if ($id <= 0) {
             throw new InvalidArgumentException("Invalid ID.",400);
         }
         $result = $this->DAOOtherTables->findById($id);
         if (!$result) {
             throw new NullResultException("Record not found.",404);
         }
-        return new Produto($result['id'], $result['nome'], $result['preco'], $result['descricao']);
+        return (object) $result;
     }
 
+    public function findByNome(string $nome): object
+    {
+        if (empty($nome)) {
+            throw new InvalidArgumentException("Nome cannot be empty.",400);
+        }
+        $result = $this->DAOOtherTables->findByUniqueSignature($nome);
+        if (!$result) {
+            throw new NullResultException("Record not found.",404);
+        }
+        return (object) $result;
+    }
+
+    /**
+     * @param array $dados
+     * @return int
+     */
     public function insert(array $dados): int
     {
-
         if (empty($dados['nome']) || empty($dados['preco']) || empty($dados['descricao']|| empty($dados['idCategoria']))) {
             throw new InvalidArgumentException("All fields are required.",400);
         }
@@ -64,4 +84,6 @@ class ProdutoIMPL implements ServiceOtherTables
 
         return true;
     }
+
+
 }

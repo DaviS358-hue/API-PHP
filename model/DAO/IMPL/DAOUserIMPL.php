@@ -39,7 +39,7 @@ class DAOUserIMPL implements DAO
         }
     }
 
-    public function FindByNameOrEmail(string $word): ?array
+    public function FindByUniqueSignature(string $word): ?array
     {
         try {
             $sql = 'SELECT * FROM clientes WHERE email = :email AND is_active = 1';
