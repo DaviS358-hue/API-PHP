@@ -138,12 +138,6 @@ if ($entidade === 'categoria') {
     }
 }
 
-
-
-
-
-
-
 if ($entidade === 'produto') {
     try {
         $controller = new ProdutoController(FactoryService::createProductService());
