@@ -5,27 +5,26 @@ namespace model\Entity;
 
 use DateTime;
 
-class Pedido
+class Pedido implements \JsonSerializable
 {
     private ?int $id;
     private ?int $clienteId;
     private ?DateTime $dataPedido;
-    private string $status;
-    /** @var Pedido_Produto[] */
-    private array $itens;
+
+
+    /** @var Produto[] */
+    private array $Produto;
 
     public function __construct(
         ?int $clienteId = null,
-        string $status = 'PENDENTE',
         ?DateTime $dataPedido = null,
-        array $itens = [],
+        array $Produto = [],
         ?int $id = null
     ) {
         $this->id = $id;
         $this->clienteId = $clienteId;
-        $this->status = $status;
         $this->dataPedido = $dataPedido;
-        $this->itens = $itens;
+        $this->Produto = $Produto;
     }
 
     public function getId(): ?int
@@ -58,45 +57,43 @@ class Pedido
         $this->dataPedido = $dataPedido;
     }
 
-    public function getStatus(): string
-    {
-        return $this->status;
-    }
-
-    public function setStatus(string $status): void
-    {
-        $this->status = $status;
-    }
-
     /**
-     * @return Pedido_Produto[]
+     * @return Produto[]
      */
-    public function getItens(): array
+    public function getProduto(): array
     {
-        return $this->itens;
+        return $this->Produto;
     }
 
-    public function setItens(array $itens): void
+    public function setProduto(array $Produto): void
     {
-        $this->itens = $itens;
+        $this->Produto = $Produto;
     }
 
-    public function addItem(Pedido_Produto $item): void
+    public function addItem(Produto $item): void
     {
-        $this->itens[] = $item;
+        $this->Produto[] = $item;
     }
 
-    public function getSubTotal(): float
+    public function total(): float
     {
-        $subTotal = 0.0;
-        foreach ($this->itens as $item) {
-            $subTotal += $item->getTotal();
+        $total = 0.0;
+        foreach ($this->Produto as $item) {
+            $total += $item->getPreco();
         }
-        return $subTotal;
+        return $total;
     }
 
-    public function getTotal(float $frete = 0.0, float $desconto = 0.0): float
+
+
+    public function jsonSerialize(): mixed
     {
-        return max(0.0, ($this->getSubTotal() + $frete) - $desconto);
+        return [
+            'id' => $this->id,
+            'clienteId' => $this->clienteId,
+            'dataPedido' => $this->dataPedido ? $this->dataPedido->format('Y-m-d H:i:s') : null,
+            'produtos' => $this->Produto,
+            'total' => $this->total(),
+        ];
     }
 }

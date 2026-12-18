@@ -2,27 +2,21 @@
 
 namespace model\Entity;
 
-class Pedido_Produto
+class Pedido_Produto implements \JsonSerializable
 {
     private ?int $pedidoId;
     private ?int $produtoId;
-    private ?int $clienteId;
-    private ?DateTime $data;
     private int $quantidade;
     private float $precoUnitario;
 
     public function __construct(
         ?int $pedidoId = null,
         ?int $produtoId = null,
-        ?int $clienteId = null,
-        ?DateTime $data = null,
         int $quantidade = 1,
         float $precoUnitario = 0.0
     ) {
         $this->pedidoId = $pedidoId;
         $this->produtoId = $produtoId;
-        $this->clienteId = $clienteId;
-        $this->data = $data;
         $this->quantidade = $quantidade;
         $this->precoUnitario = $precoUnitario;
     }
@@ -72,25 +66,14 @@ class Pedido_Produto
         return $this->quantidade * $this->precoUnitario;
     }
 
-    public function getClienteId(): ?int
+    public function jsonSerialize(): mixed
     {
-        return $this->clienteId;
+        return [
+            'pedidoId' => $this->pedidoId,
+            'produtoId' => $this->produtoId,
+            'quantidade' => $this->quantidade,
+            'precoUnitario' => $this->precoUnitario,
+            'total' => $this->getTotal(),
+        ];
     }
-
-    public function setClienteId(?int $clienteId): void
-    {
-        $this->clienteId = $clienteId;
-    }
-
-    public function getData(): ?DateTime
-    {
-        return $this->data;
-    }
-
-    public function setData(?DateTime $data): void
-    {
-        $this->data = $data;
-    }
-
-
 }

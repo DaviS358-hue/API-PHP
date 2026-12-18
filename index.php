@@ -9,6 +9,7 @@ spl_autoload_register(function (string $class) {
 });
 
 use controller\ClienteController;
+use controller\PedidoController;
 use controller\ProdutoController;
 use Exception\DBException;
 use \service\ServiceFactory\FactoryService;
@@ -166,6 +167,42 @@ if ($entidade === 'produto') {
         } else {
             http_response_code(404);
             echo json_encode(['error' => 'Ação não encontrada para produtos.']);
+            exit();
+        }
+    } else {
+        http_response_code(405);
+        echo json_encode(['error' => 'Invalid request method.']);
+        exit();
+    }
+}
+
+
+if ($entidade === 'pedido') {
+    try {
+        $controller = new PedidoController(FactoryService::createPedidoService());
+    } catch (DBException $e) {
+        http_response_code($e->getCode());
+        echo json_encode(['error' => $e->getMessage()]);
+        exit();
+    }
+
+    if ($method === 'GET') {
+        if ($acao === 'findById') {
+            $controller->findById((int)$param);
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para pedidos.']);
+            exit();
+        }
+    } elseif ($method === 'POST') {
+        if ($acao === 'insert') {
+            $data = json_decode(file_get_contents('php://input'), true);
+            $controller->insert($data);
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para pedidos.']);
             exit();
         }
     } else {

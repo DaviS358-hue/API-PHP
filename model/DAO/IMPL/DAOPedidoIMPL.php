@@ -19,23 +19,66 @@ class DAOPedidoIMPL implements DAO
     public function findById(int $id): ?array
     {
         try {
-            $sql = 'SELECT * FROM pedidos WHERE id = :id';
+            $sql = $sql = "SELECT "
+                . "c.id AS cliente_id, "
+                . "c.nome AS cliente_nome, "
+                . "pr.id AS produto_id, "
+                . "pr.nome AS produto_nome, "
+                . "pp.quantidade, "
+                . "pp.preco_unitario, "
+                . "p.total AS total "
+                . "FROM pedidos p "
+                . "INNER JOIN clientes c ON c.id = p.cliente_id "
+                . "INNER JOIN pedido_produto pp ON pp.pedido_id = p.id "
+                . "INNER JOIN produto pr ON pr.id = pp.produto_id "
+                . "WHERE p.id = :id";
+
             $stmt = $this->conn->prepare($sql);
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
-            $resultado = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            $resultado = $stmt->fetchAll(PDO::FETCH_ASSOC);
             return $resultado ?: null;
-        }catch (PDOException $e){
+        } catch (PDOException $e) {
             error_log($e->getMessage());
             throw new DBException($e->getMessage(), 500);
         }
     }
 
+    public function findByUniqueSignature(string $word): ?array
+    {
+        return null;
+    }
+
     public function insert(array $dados): int
     {
         try {
+            $this->conn->beginTransaction();
 
-        }catch (PDOException $e){
+            $sql = "INSERT INTO pedidos (cliente_id,data_pedido, total) VALUES (:cliente_id,:data_pedido, :total)";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bindValue(':cliente_id', $dados['cliente_id'], PDO::PARAM_INT);
+            $stmt->bindValue(':data_pedido', $dados['data_pedido'], PDO::PARAM_STR);
+            $stmt->bindValue(':total', $dados['total'], PDO::PARAM_STR);
+            $stmt->execute();
+
+            $pedidoId = (int) $this->conn->lastInsertId();
+
+            foreach ($dados['itens'] as $item) {
+                $this->InsertPedidoProduto(
+                    $pedidoId,
+                    (int) $item['produto_id'],
+                    (int) $item['quantidade'],
+                    (float) $item['preco_unitario']
+                );
+            }
+
+            $this->conn->commit();
+            return $pedidoId;
+        } catch (PDOException $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
             error_log($e->getMessage());
             throw new DBException($e->getMessage(), 500);
         }
@@ -44,8 +87,8 @@ class DAOPedidoIMPL implements DAO
     public function update(array $dados): bool
     {
         try {
-
-        }catch (PDOException $e){
+            return false;
+        } catch (PDOException $e) {
             error_log($e->getMessage());
             throw new DBException($e->getMessage(), 500);
         }
@@ -54,8 +97,26 @@ class DAOPedidoIMPL implements DAO
     public function delete(int $id): bool
     {
         try {
+            return false;
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            throw new DBException($e->getMessage(), 500);
+        }
+    }
 
-        }catch (PDOException $e){
+    private function InsertPedidoProduto(int $pedidoId, int $produtoId, int $quantidade, float $precoUnitario): void
+    {
+        try {
+            $sql = "INSERT INTO pedido_produto (pedido_id, produto_id, quantidade, preco_unitario) "
+                . "VALUES (:pedido_id, :produto_id, :quantidade, :preco_unitario)";
+
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bindValue(':pedido_id', $pedidoId, PDO::PARAM_INT);
+            $stmt->bindValue(':produto_id', $produtoId, PDO::PARAM_INT);
+            $stmt->bindValue(':quantidade', $quantidade, PDO::PARAM_INT);
+            $stmt->bindValue(':preco_unitario', $precoUnitario, PDO::PARAM_STR);
+            $stmt->execute();
+        } catch (PDOException $e) {
             error_log($e->getMessage());
             throw new DBException($e->getMessage(), 500);
         }
