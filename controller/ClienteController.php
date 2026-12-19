@@ -7,52 +7,54 @@ use Exception\NullResultException;
 use InvalidArgumentException;
 use service\ClienteService;
 use model\Entity\Cliente;
+use service\Service;
 
 class ClienteController{
 
-    private static ClienteService $clienteService;
+    private static Service $Service;
 
     public function __construct()
     {
 
     }
 
-    public static function setClienteService(ClienteService $clienteService): void
+    public static function setClienteService(Service $Service): void
     {
-        self::$clienteService = $clienteService;
+        self::$Service = $Service;
     }
 
+    /**
+     * Find a client by ID.
+     *
+     * @param int $id The ID of the client to find.
+     * @return void
+     */
     public static function findById(int $id) : void
     {
         try {
-            $result = self::$clienteService->findById($id);
+            $result = self::$Service->findById($id);
                 http_response_code(200);
                 echo json_encode($result);
-        } catch (NullResultException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        }catch (InvalidArgumentException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        }catch (DBException $e) {
+        } catch (NullResultException|InvalidArgumentException|DBException $e) {
             http_response_code($e->getCode());
             echo json_encode(['error' => $e->getMessage()]);
         }
     }
 
+    /**
+     * Find a client by email and password.
+     *
+     * @param string $email The email of the client to find.
+     * @param string $password The password of the client to find.
+     * @return void
+     */
     public static function findByEmail(string $email, string $password) : void
     {
         try {
-            $result = self::$clienteService->findByEmail($email, $password);
+            $result = self::$Service->findByUniqueSignature($email, $password);
             http_response_code(200);
             echo json_encode($result);
-        } catch (InvalidArgumentException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        } catch (NullResultException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        } catch (DBException $e) {
+        } catch (InvalidArgumentException|NullResultException|DBException $e) {
             http_response_code($e->getCode());
             echo json_encode(['error' => $e->getMessage()]);
         }
@@ -69,7 +71,7 @@ class ClienteController{
                 $data['estado'],
                 $data['telefone']
             );
-            $result = self::$clienteService->insert($cliente);
+            $result = self::$Service->insert($cliente);
             http_response_code(201);
             echo json_encode(['message' => 'Cliente created successfully.', 'id' => $result]);
         } catch (InvalidArgumentException $e) {
@@ -89,16 +91,10 @@ class ClienteController{
     public static function delete(int $id) : void
     {
         try {
-            self::$clienteService->delete($id);
+            self::$Service->delete($id);
             http_response_code(200);
             echo json_encode(['message' => 'Cliente deleted successfully.']);
-        } catch (NullResultException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        } catch (InvalidArgumentException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        }catch (DBException $e) {
+        } catch (NullResultException|InvalidArgumentException|DBException $e) {
             http_response_code($e->getCode());
             echo json_encode(['error' => $e->getMessage()]);
         }

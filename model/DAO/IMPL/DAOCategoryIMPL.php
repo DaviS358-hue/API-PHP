@@ -1,10 +1,12 @@
 <?php
 
 namespace model\DAO\IMPL;
-
+require_once __DIR__ . '/../../Entity/Categotia.php';
 
 use Exception\DBException;
+use InvalidArgumentException;
 use model\DAO\DAO;
+use model\Entity\Categoria;
 use PDO;
 use PDOException;
 
@@ -111,17 +113,20 @@ class DAOCategoryIMPL implements DAO
         }
     }
 
-    public function insert(array $dados): int
+    public function insert(object $dados, ?array $secondTableData = null): int
     {
+        if (!$dados instanceof Categoria) {
+            throw new InvalidArgumentException("Invalid dados type. Expected instance of Categoria.", 500);
+        }
         try {
             $this->conn->beginTransaction();
             $sql = 'INSERT INTO categoria (nome) VALUES (:nome)';
             $stmt = $this->conn->prepare($sql);
-            $stmt->bindValue(':nome', $dados['nome'], PDO::PARAM_STR);
+            $stmt->bindValue(':nome', $dados->getNome(), PDO::PARAM_STR);
             $stmt->execute();
-            $id = (int)$this->conn->lastInsertId();
+            $dados->setId((int)$this->conn->lastInsertId());
             $this->conn->commit();
-            return $id;
+            return $dados->getId();
         } catch (PDOException $e) {
             $this->conn->rollBack();
             error_log($e->getMessage());

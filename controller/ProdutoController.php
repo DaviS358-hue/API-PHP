@@ -6,13 +6,14 @@ use Exception\DBException;
 use Exception\NullResultException;
 use InvalidArgumentException;
 
-use service\ServiceOtherTables;
+use model\Entity\Produto;
+use service\Service;
 
 class ProdutoController
 {
-    private static  ServiceOtherTables $service;
+    private static Service $service;
 
-    public function __construct(ServiceOtherTables $service)
+    public function __construct(Service $service)
     {
         self::$service = $service;
     }
@@ -33,10 +34,10 @@ class ProdutoController
         }
     }
 
-    public static function findByNome(string $nome): void
+    public static function findByUniqueSignature(string $signature): void
     {
         try {
-            $result = self::$service->findByNome($nome);
+            $result = self::$service->findByUniqueSignature($signature);
             http_response_code(200);
             echo json_encode($result);
         } catch (InvalidArgumentException|NullResultException|DBException $e) {
@@ -52,7 +53,9 @@ class ProdutoController
     public static function insert(array $dados): void
     {
         try {
-            $result = self::$service->insert($dados);
+            $produto = new Produto($dados["nome"], $dados["descricao"],null, $dados["preco"]);
+            $categoriaId = $dados["categoria_id"];
+            $result = self::$service->insert($produto, ['categoria_id' => $categoriaId]);
             http_response_code(201);
             echo json_encode(['message' => 'Record inserted successfully.', 'id' => $result]);
         } catch (InvalidArgumentException|NullResultException|DBException $e) {

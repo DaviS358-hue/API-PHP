@@ -5,13 +5,14 @@ require_once __DIR__ . '/../../model/Entity/Categotia.php';
 
 use InvalidArgumentException;
 use model\DAO\DAO;
+use model\Entity\Categoria;
 use model\Entity\Categotia;
-use service\ServiceOtherTables;
+use service\Service;
 
 use Exception\NullResultException;
 
 
-class ServiceCategoriaIMPL implements ServiceOtherTables
+class ServiceCategoriaIMPL implements Service
 {
     private DAO $dao;
 
@@ -32,21 +33,25 @@ class ServiceCategoriaIMPL implements ServiceOtherTables
         return (object) $result;
     }
 
-    public function findByNome(string $nome): object
+    public function findByUniqueSignature(string $signature, ?string $secondSignature = null): object
     {
-        if (empty($nome)) {
-            throw new InvalidArgumentException("Nome cannot be empty.", 400);
+        if (empty($signature)) {
+            throw new InvalidArgumentException("Unique signature cannot be empty.", 400);
         }
-        $result = $this->dao->findByUniqueSignature($nome);
+        $result = $this->dao->findByUniqueSignature($signature);
         if (!$result) {
             throw new NullResultException("Record not found.", 404);
         }
         return (object) $result;
     }
 
-    public function insert(array $dados): int
+    public function insert(object $dados, ?array $additionalData = null): int
     {
-       if (empty($dados['nome'])) {
+        if (!$dados instanceof Categoria) {
+            throw new InvalidArgumentException("Invalid data type. Expected instance of Categoria.", 500);
+        }
+
+       if (empty($dados->getNome())) {
             throw new InvalidArgumentException("Nome is required.", 400);
         }
         return $this->dao->insert($dados);

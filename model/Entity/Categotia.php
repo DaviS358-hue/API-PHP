@@ -1,6 +1,6 @@
 <?php
 namespace model\Entity;
-class Categotia implements \JsonSerializable
+class Categoria implements \JsonSerializable
 {
     private ?int $id = null;
     private string $nome;

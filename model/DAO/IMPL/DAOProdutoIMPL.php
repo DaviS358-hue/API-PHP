@@ -3,7 +3,9 @@
 namespace model\DAO\IMPL;
 
 use Exception\DBException;
+use InvalidArgumentException;
 use model\DAO\DAO;
+use model\Entity\Produto;
 use PDO;
 use PDOException;
 
@@ -66,20 +68,23 @@ WHERE p.nome = :word AND p.is_active = 1';
         }
     }
 
-    public function insert(array $dados): int
+    public function insert(object $dados, ?array $secondTableData = null): int
     {
+        if (!$dados instanceof Produto) {
+            throw new InvalidArgumentException("Invalid dados type. Expected instance of Produto.", 500);
+        }
         try {
             $this->conn->beginTransaction();
         $sql = 'INSERT INTO produto (nome, preco, descricao) VALUES (:nome, :preco, :descricao)';
             $stmt = $this->conn->prepare($sql);
-            $stmt->bindValue(':nome', $dados['nome'], PDO::PARAM_STR);
-            $stmt->bindValue(':preco', $dados['preco'], PDO::PARAM_STR);
-            $stmt->bindValue(':descricao', $dados['descricao'], PDO::PARAM_STR);
+            $stmt->bindValue(':nome', $dados->getNome(), PDO::PARAM_STR);
+            $stmt->bindValue(':preco', $dados->getPreco(), PDO::PARAM_STR);
+            $stmt->bindValue(':descricao', $dados->getDescricao(), PDO::PARAM_STR);
             $stmt->execute();
-            $id = $this->conn->lastInsertId();
-           $this->TableProdutoCategoria((int)$id, (int)$dados['categoria_id']);
+            $dados->setId((int)$this->conn->lastInsertId());
+           $this->TableProdutoCategoria((int)$dados->getId(), (int)$secondTableData['categoria_id']);
             $this->conn->commit();
-            return (int)$id;
+            return (int)$dados->getId();
 
         }catch (PDOException $e){
             $this->conn->rollBack();

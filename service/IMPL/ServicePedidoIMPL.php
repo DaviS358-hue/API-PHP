@@ -6,10 +6,11 @@ use DateTime;
 use Exception\NullResultException;
 use InvalidArgumentException;
 use model\DAO\DAO;
-use service\ServiceOtherTables;
+use model\Entity\Pedido;
+use service\Service;
 
 
-class ServicePedidoIMPL implements ServiceOtherTables
+class ServicePedidoIMPL implements Service
 {
 
     private DAO $dao;
@@ -33,53 +34,28 @@ class ServicePedidoIMPL implements ServiceOtherTables
 
 
 
-    public function insert(array $dados): int
+
+    public function insert(object $dados, ?array $additionalData = null): int
     {
-        if (
-            !isset($dados['cliente_id']) ||
-            !isset($dados['data_pedido']) ||
-            !isset($dados['total']) ||
-            empty($dados['itens']) ||
-            !is_array($dados['itens'])
-        ) {
-            throw new InvalidArgumentException("cliente_id, data_pedido, total e itens são obrigatórios", 400);
+        if (!($dados instanceof Pedido)) {
+            throw new InvalidArgumentException("Invalid data type. Expected instance of Pedido.", 500);
         }
 
-        // Valida e formata a data_pedido (aceita 'Y-m-d H:i:s' ou 'Y-m-d')
-        $dataPedido = DateTime::createFromFormat('Y-m-d H:i:s', $dados['data_pedido'])
-            ?: DateTime::createFromFormat('Y-m-d', $dados['data_pedido']);
-
-        $erros = DateTime::getLastErrors();
-        if (!$dataPedido || ($erros && ($erros['warning_count'] > 0 || $erros['error_count'] > 0))) {
-            throw new InvalidArgumentException("Formato de data_pedido inválido. Use 'Y-m-d H:i:s' ou 'Y-m-d'", 400);
-        }
-
-        // Verifica se a data está no futuro
-        $agora = new DateTime();
-        if ($dataPedido > $agora) {
-            throw new InvalidArgumentException("A data_pedido não pode estar no futuro", 400);
-        }
-
-        // Garante que a data chegue ao DAO no formato padrão do MySQL
-        $dados['data_pedido'] = $dataPedido->format('Y-m-d H:i:s');
-
-        foreach ($dados['itens'] as $item) {
-            if (
-                !isset($item['produto_id']) ||
-                !isset($item['quantidade']) ||
-                !isset($item['preco_unitario'])
-            ) {
-                throw new InvalidArgumentException("Todos os campos do item (produto_id, quantidade, preco_unitario) são obrigatórios", 400);
-            }
-        }
+        $this->validarCamposObrigatorios($dados);
+        $this->validarEFormatarData($dados);
+        $this->validarItens($dados->getItens());
 
         return $this->dao->insert($dados);
     }
 
-    //métodos update, delete e gindByNome não são implementados, pois não faz sentido atualizar ou deletar pedidos já realizados
-    public function findByNome(string $nome): object
+
+
+
+
+
+    public function findByUniqueSignature(string $signature, ?string $secondSignature = null): object
     {
-       return (object) $this->dao->findByNome($nome);
+        return (object) $this->dao->findByUniqueSignature($signature);
     }
 
     public function update(array $dados): bool
@@ -91,4 +67,59 @@ class ServicePedidoIMPL implements ServiceOtherTables
     {
         return false;
     }
+
+
+    private function validarCamposObrigatorios(Pedido $pedido): void
+    {
+        if (
+            $pedido->getClienteId() === null ||
+            $pedido->getDataPedido() === null ||
+            $pedido->getTotal() === null ||
+            empty($pedido->getItens())
+        ) {
+            throw new InvalidArgumentException("cliente_id, data_pedido, total e itens são obrigatórios", 400);
+        }
+    }
+    private function validarEFormatarData(Pedido $pedido): void
+    {
+        $dataRaw = $pedido->getDataPedido();
+
+        // Se já for um objeto DateTime, usa direto; se for string, converte e valida o formato
+        if ($dataRaw instanceof DateTime) {
+            $dataPedido = $dataRaw;
+        } else {
+            $dataPedido = DateTime::createFromFormat('Y-m-d H:i:s', $dataRaw)
+                ?: DateTime::createFromFormat('Y-m-d', $dataRaw);
+
+            $erros = DateTime::getLastErrors();
+            if (!$dataPedido || ($erros && ($erros['warning_count'] > 0 || $erros['error_count'] > 0))) {
+                throw new InvalidArgumentException("Formato de data_pedido inválido. Use 'Y-m-d H:i:s' ou 'Y-m-d'", 400);
+            }
+        }
+
+        if ($dataPedido > new DateTime()) {
+            throw new InvalidArgumentException("A data_pedido não pode estar no futuro", 400);
+        }
+
+        // Ajuste o setter conforme o tipo esperado pela sua entidade Pedido (string ou DateTime)
+        $pedido->setDataPedido($dataPedido->format('Y-m-d H:i:s'));
+    }
+
+    private function validarItens(array $itens): void
+    {
+        foreach ($itens as $item) {
+            if (
+                !is_array($item) ||
+                !isset($item['produto_id']) ||
+                !isset($item['quantidade']) ||
+                !isset($item['preco_unitario'])
+            ) {
+                throw new InvalidArgumentException(
+                    "Todos os campos do item (produto_id, quantidade, preco_unitario) são obrigatórios",
+                    400
+                );
+            }
+        }
+    }
+
 }

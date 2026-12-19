@@ -71,13 +71,19 @@ if ($entidade === 'clientes') {
             echo json_encode(['error' => 'Ação não encontrada para clientes.']);
             exit();
         }
-    } elseif ($method === 'POST') {
+    }
+    elseif ($method === 'POST') {
         if ($acao === 'insert') {
             $data = json_decode(file_get_contents('php://input'), true);
             $controller->insert($data);
             exit();
         } elseif ($acao === 'findByEmail') {
             $data = json_decode(file_get_contents('php://input'), true);
+            if (!isset($data['email']) || !isset($data['senha'])) {
+                http_response_code(400);
+                echo json_encode(['error' => 'Email and password are required.']);
+                exit();
+            }
             $controller->findByEmail($data['email'], $data['senha']);
             exit();
         } else {
@@ -114,8 +120,8 @@ if ($entidade === 'categoria') {
         if ($acao === 'findById') {
             $controller->findById((int)$param);
             exit();
-        } elseif ($acao === 'findByNome') {
-            $controller::findByNome(urldecode($param));
+        } elseif ($acao === 'findByUniqueSignature') {
+            $controller::findByUniqueSignature(urldecode($param));
             exit();
         } else {
             http_response_code(404);
@@ -152,8 +158,18 @@ if ($entidade === 'produto') {
         if ($acao === 'findById') {
             $controller->findById((int)$param);
             exit();
-        }if ($acao === 'findByNome') {
-            $controller::findByNome(urldecode((string) $param));
+        } elseif ($acao === 'findByUniqueSignature') {
+            $controller::findByUniqueSignature(urldecode((string) $param));
+            exit();
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Ação não encontrada para produtos.']);
+            exit();
+        }
+    } elseif ($method === 'POST') {
+        if ($acao === 'insert') {
+            $data = json_decode(file_get_contents('php://input'), true);
+            $controller->insert($data);
             exit();
         } else {
             http_response_code(404);

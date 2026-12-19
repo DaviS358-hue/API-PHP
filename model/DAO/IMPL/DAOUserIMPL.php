@@ -2,12 +2,14 @@
 
 namespace model\DAO\IMPL;
 
+use InvalidArgumentException;
 use model\DAO\DAO;
 
 
 
 
 use Exception\DBException;
+use model\Entity\Cliente;
 use PDO;
 use PDOException;
 
@@ -54,8 +56,11 @@ class DAOUserIMPL implements DAO
         }
     }
 
-    public function insert(array $user): int
+    public function insert(object $dados, ?array $secondTableData = null): int
     {
+        if (!$dados instanceof Cliente) {
+            throw new InvalidArgumentException("Invalid user type. Expected instance of Cliente.", 500);
+        }
         try {
             $this->conn->beginTransaction();
             $sql = "INSERT INTO clientes (nome, email,senha, cidade, estado, telefone) 
@@ -63,18 +68,18 @@ class DAOUserIMPL implements DAO
 
             $stmt = $this->conn->prepare($sql);
             $stmt->execute([
-                ':nome'     => $user['nome'],
-                ':email'    => $user['email'],
-                ':senha'    => $user['senha'],
-                ':cidade'   => $user['cidade'],
-                ':estado'   => $user['estado'],
-                ':telefone' => $user['telefone'],
+                ':nome'     => $dados->getNome(),
+                ':email'    => $dados->getEmail(),
+                ':senha'    => $dados->getSenha(),
+                ':cidade'   => $dados->getCidade(),
+                ':estado'   => $dados->getEstado(),
+                ':telefone' => $dados->getTelefone(),
             ]);
 
 
-            $user['id'] = (int) $this->conn->lastInsertId();
+            $dados->setId( (int) $this->conn->lastInsertId());
             $this->conn->commit();
-            return $user['id'];
+            return $dados->getId();
         } catch (PDOException $e) {
             $this->conn->rollBack();
             error_log($e->getMessage());

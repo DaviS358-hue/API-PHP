@@ -6,18 +6,18 @@ use Exception\NullResultException;
 use InvalidArgumentException;
 use model\DAO\DAO;
 use model\Entity\Produto;
-use service\ServiceOtherTables;
+use service\Service;
 
-class ProdutoIMPL implements ServiceOtherTables
+class ProdutoIMPL implements Service
 {
-    private DAO $DAOOtherTables;
+    private DAO $DAO;
 
     /**
-     * @param DAO $DAOOtherTables
+     * @param DAO $DAO
      */
-    public function __construct(DAO $DAOOtherTables)
+    public function __construct(DAO $DAO)
     {
-        $this->DAOOtherTables = $DAOOtherTables;
+        $this->DAO = $DAO;
     }
 
 
@@ -31,19 +31,19 @@ class ProdutoIMPL implements ServiceOtherTables
         if ($id <= 0) {
             throw new InvalidArgumentException("Invalid ID.",400);
         }
-        $result = $this->DAOOtherTables->findById($id);
+        $result = $this->DAO->findById($id);
         if (!$result) {
             throw new NullResultException("Record not found.",404);
         }
         return (object) $result;
     }
 
-    public function findByNome(string $nome): object
+    public function findByUniqueSignature(string $signature, ?string $secondSignature = null): object
     {
-        if (empty($nome)) {
-            throw new InvalidArgumentException("Nome cannot be empty.",400);
+        if (empty($signature)) {
+            throw new InvalidArgumentException("Unique signature cannot be empty.",400);
         }
-        $result = $this->DAOOtherTables->findByUniqueSignature($nome);
+        $result = $this->DAO->findByUniqueSignature($signature);
         if (!$result) {
             throw new NullResultException("Record not found.",404);
         }
@@ -51,15 +51,20 @@ class ProdutoIMPL implements ServiceOtherTables
     }
 
     /**
-     * @param array $dados
+     * @param object $dados
+     * @param array|null $additionalData
      * @return int
      */
-    public function insert(array $dados): int
+    public function insert( object $dados, ?array $additionalData = null,): int
     {
-        if (empty($dados['nome']) || empty($dados['preco']) || empty($dados['descricao']|| empty($dados['idCategoria']))) {
+        if (!$dados instanceof Produto) {
+            throw new InvalidArgumentException("Invalid data type. Expected instance of Produto.",500);
+        }
+
+        if (empty($dados->getNome()) || empty($dados->getPreco()) || empty($dados->getDescricao()) || empty($additionalData['categoria_id'])) {
             throw new InvalidArgumentException("All fields are required.",400);
         }
-        return $this->DAOOtherTables->insert($dados);
+        return $this->DAO->insert($dados, $additionalData);
     }
 
     public function update(array $dados): bool
@@ -78,7 +83,7 @@ class ProdutoIMPL implements ServiceOtherTables
         if (empty($id)){
             throw new InvalidArgumentException("ID cannot be empty.",400);
         }
-        if (!$this->DAOOtherTables->delete($id)) {
+        if (!$this->DAO->delete($id)) {
             throw new NullResultException("Record not found.",404);
         }
 

@@ -12,19 +12,19 @@ class Pedido implements \JsonSerializable
     private ?DateTime $dataPedido;
 
 
-    /** @var Produto[] */
-    private array $Produto;
+
+    private array $itens = [];
 
     public function __construct(
         ?int $clienteId = null,
         ?DateTime $dataPedido = null,
-        array $Produto = [],
+        array $itens = [],
         ?int $id = null
     ) {
         $this->id = $id;
         $this->clienteId = $clienteId;
         $this->dataPedido = $dataPedido;
-        $this->Produto = $Produto;
+        $this->itens = $itens;
     }
 
     public function getId(): ?int
@@ -52,34 +52,36 @@ class Pedido implements \JsonSerializable
         return $this->dataPedido;
     }
 
-    public function setDataPedido(?DateTime $dataPedido): void
+    public function setDataPedido(String $dataPedido): void
     {
-        $this->dataPedido = $dataPedido;
+        $this->dataPedido = new DateTime($dataPedido);
     }
 
-    /**
-     * @return Produto[]
-     */
-    public function getProduto(): array
+
+    public function getItens(): array
     {
-        return $this->Produto;
+        return $this->itens;
     }
 
-    public function setProduto(array $Produto): void
+    public function setItens(array $itens): void
     {
-        $this->Produto = $Produto;
+        if (array_is_list($itens)) {
+            $this->itens = array_merge($this->itens, $itens);
+        } else {
+            $this->itens[] = $itens;
+        }
     }
 
-    public function addItem(Produto $item): void
-    {
-        $this->Produto[] = $item;
-    }
 
-    public function total(): float
+
+
+
+
+    public function getTotal(): float
     {
         $total = 0.0;
-        foreach ($this->Produto as $item) {
-            $total += $item->getPreco();
+        foreach ($this->itens as $item) {
+            $total += $item['quantidade'] * $item['preco_unitario'];
         }
         return $total;
     }
@@ -93,7 +95,7 @@ class Pedido implements \JsonSerializable
             'clienteId' => $this->clienteId,
             'dataPedido' => $this->dataPedido ? $this->dataPedido->format('Y-m-d H:i:s') : null,
             'produtos' => $this->Produto,
-            'total' => $this->total(),
+            'total' => $this->getTotal(),
         ];
     }
 }

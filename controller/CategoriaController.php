@@ -6,22 +6,23 @@ use Exception\DBException;
 use Exception\NullResultException;
 use InvalidArgumentException;
 use model\DAO\DAO;
+use model\Entity\Categoria;
 use model\service\IMPL\ServiceCategoriaIMPL;
-use service\ServiceOtherTables;
+use service\Service;
 
 class CategoriaController
 {
-    private static ServiceOtherTables $serviceOtherTables;
+    private static Service $service;
 
-    public function __construct(ServiceOtherTables $serviceOtherTables)
+    public function __construct(Service $service)
     {
-        self::$serviceOtherTables = $serviceOtherTables;
+        self::$service = $service;
     }
 
     public static function findById(int $id): void
     {
         try {
-            $result = self::$serviceOtherTables->findById($id);
+            $result = self::$service->findById($id);
             http_response_code(200);
             echo json_encode($result);
         } catch (NullResultException|InvalidArgumentException|DBException $e) {
@@ -30,19 +31,13 @@ class CategoriaController
         }
     }
 
-    public static function findByNome(string $nome): void
+    public static function findByUniqueSignature(string $signature): void
     {
         try {
-            $result = self::$serviceOtherTables->findByNome($nome);
+            $result = self::$service->findByUniqueSignature($signature);
             http_response_code(200);
             echo json_encode($result);
-        } catch (NullResultException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        } catch (InvalidArgumentException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        } catch (DBException $e) {
+        } catch (NullResultException|InvalidArgumentException|DBException $e) {
             http_response_code($e->getCode());
             echo json_encode(['error' => $e->getMessage()]);
         }
@@ -50,15 +45,11 @@ class CategoriaController
     public static function insert(array $data): void
     {
         try {
-
-            $result = self::$serviceOtherTables->insert($data);
+            $categoria = new Categoria(null, $data['nome']);
+            $result = self::$service->insert($categoria);
             http_response_code(201);
             echo json_encode(['message' => 'Category created successfully.', 'id' => $result]);
-        } catch (InvalidArgumentException $e) {
-            http_response_code($e->getCode());
-            echo json_encode(['error' => $e->getMessage()]);
-        } catch (DBException $e) {
-
+        } catch (InvalidArgumentException|DBException $e) {
             http_response_code($e->getCode());
             echo json_encode(['error' => $e->getMessage()]);
         }

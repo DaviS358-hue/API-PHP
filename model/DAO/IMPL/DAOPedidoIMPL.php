@@ -4,6 +4,7 @@ namespace model\DAO\IMPL;
 
 use Exception\DBException;
 use model\DAO\DAO;
+use model\Entity\Pedido;
 use PDO;
 use PDOException;
 
@@ -50,21 +51,24 @@ class DAOPedidoIMPL implements DAO
         return null;
     }
 
-    public function insert(array $dados): int
+    public function insert(object $dados, ?array $secondTableData = null): int
     {
+        if (!$dados instanceof Pedido) {
+            throw new \InvalidArgumentException("Invalid dados type. Expected instance of Pedido.", 500);
+        }
         try {
             $this->conn->beginTransaction();
 
             $sql = "INSERT INTO pedidos (cliente_id,data_pedido, total) VALUES (:cliente_id,:data_pedido, :total)";
             $stmt = $this->conn->prepare($sql);
-            $stmt->bindValue(':cliente_id', $dados['cliente_id'], PDO::PARAM_INT);
-            $stmt->bindValue(':data_pedido', $dados['data_pedido'], PDO::PARAM_STR);
-            $stmt->bindValue(':total', $dados['total'], PDO::PARAM_STR);
+            $stmt->bindValue(':cliente_id', $dados->getClienteId(), PDO::PARAM_INT);
+            $stmt->bindValue(':data_pedido', $dados->getDataPedido()->format('Y-m-d H:i:s'), PDO::PARAM_STR);
+            $stmt->bindValue(':total', $dados->getTotal(), PDO::PARAM_STR);
             $stmt->execute();
 
             $pedidoId = (int) $this->conn->lastInsertId();
 
-            foreach ($dados['itens'] as $item) {
+            foreach ($dados->getItens() as $item) {
                 $this->InsertPedidoProduto(
                     $pedidoId,
                     (int) $item['produto_id'],

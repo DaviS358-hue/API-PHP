@@ -6,9 +6,9 @@ use InvalidArgumentException;
 use model\DAO\DAO;
 use model\Entity\Cliente;
 use Exception\NullResultException;
-use service\ClienteService;
+use service\Service;
 
-class ClienteServiceIMPL implements ClienteService
+class ClienteServiceIMPL implements Service
 {
     private DAO $DAOUser;
 
@@ -33,28 +33,32 @@ class ClienteServiceIMPL implements ClienteService
         return new Cliente($result['nome'], $result['email'],$result['senha'] ,$result['cidade'], $result['estado'], $result['telefone'], $result['id']);
     }
 
-    public function findByEmail(string $email, string $password): Cliente
+    public function findByUniqueSignature(string $signature, ?string $secondSignature = null): Cliente
     {
-        if (empty($email) || empty($password)) {
+        if (empty($signature) || empty($secondSignature)) {
             throw new InvalidArgumentException("Email and password cannot be empty.",400);
         }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($signature, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException("Invalid email format.",422);
         }
-        $result = $this->DAOUser->findByUniqueSignature($email);
+        $result = $this->DAOUser->findByUniqueSignature($signature);
         if (!$result) {
             throw new NullResultException("User not found.",404);
         }
-        // Verify the password (assuming you have a method to do this)
-        if (!password_verify($password, $result['senha'])) {
+
+        if (!password_verify($secondSignature, $result['senha'])) {
             throw new InvalidArgumentException("Invalid password.",401);
         }
         return  new Cliente($result['nome'], $result['email'],$result['senha'] ,$result['cidade'], $result['estado'], $result['telefone'], $result['id']);
 
     }
 
-    public function insert(Cliente $user): int
+    public function insert(object $user, ?array $secondTableData = null): int
     {
+        if (!($user instanceof Cliente)) {
+            throw new InvalidArgumentException("Invalid user object.",400);
+        }
+
         if (empty($user->getNome()) || empty($user->getEmail()) ||empty($user->getSenha()) || empty($user->getCidade()) || empty($user->getEstado()) || empty($user->getTelefone())) {
             throw new InvalidArgumentException("All fields are required.",400);
         }
@@ -63,10 +67,10 @@ class ClienteServiceIMPL implements ClienteService
             throw new InvalidArgumentException("Invalid email format.",422);
         }
         $user->setSenha(password_hash($user->getSenha(), PASSWORD_DEFAULT));
-        return $this->DAOUser->insert($user->toArray());
+        return $this->DAOUser->insert($user);
     }
 
-    public function update(Cliente $user): bool
+    public function update(array $user): bool
     {
         // TODO: Implement update() method.
     }
